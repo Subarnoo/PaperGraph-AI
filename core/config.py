@@ -10,13 +10,15 @@ PROCESSED_DIR: Path = DATA_DIR / "processed"
 DB_PATH: Path = DATA_DIR / "papergraph.db"
 
 # Embedding settings
-EMBEDDING_MODEL_NAME: str = "all-MiniLM-L6-v2"
+EMBEDDING_MODEL_NAME: str = "sentence-transformers/all-MiniLM-L6-v2"
 EMBEDDING_DIM: int = 384
 EMBEDDING_DTYPE: str = "float32"
+EMBEDDING_MAX_SEQ_LENGTH: int = 256
 
 # Text chunking & NLP settings
-CHUNK_SIZE_WORDS: int = 300
-CHUNK_OVERLAP_WORDS: int = 50
+# 160 words (~210-240 WordPiece tokens) keeps chunks within all-MiniLM-L6-v2's 256-token limit
+CHUNK_SIZE_WORDS: int = 160
+CHUNK_OVERLAP_WORDS: int = 30
 TOP_K_KEYWORDS: int = 8
 
 # Search & Knowledge Graph defaults
