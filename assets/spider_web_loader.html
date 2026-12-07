@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: #0E1014;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #F3F4F6;
+  }
+  .loader-wrap {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at center, #171A21 0%, #0E1014 70%);
+  }
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .center-emblem {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 1.5rem 2.25rem;
+    border-radius: 14px;
+    background: rgba(14, 16, 20, 0.78);
+    border: 1px solid rgba(245, 158, 11, 0.28);
+    box-shadow: 0 0 42px rgba(245, 158, 11, 0.16), 0 0 64px rgba(20, 184, 166, 0.12);
+    backdrop-filter: blur(6px);
+  }
+  .emblem-title {
+    font-size: 1.85rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+  .emblem-title span {
+    color: #F59E0B;
+  }
+  .emblem-sub {
+    margin: 0.45rem 0 0 0;
+    font-size: 0.88rem;
+    color: #9CA3AF;
+    letter-spacing: 0.04em;
+  }
+  .pulse-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #14B8A6;
+    margin-right: 8px;
+    box-shadow: 0 0 10px #14B8A6;
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.35; transform: scale(0.9); }
+    50% { opacity: 1; transform: scale(1.2); }
+  }
+</style>
+</head>
+<body>
+  <div class="loader-wrap">
+    <canvas id="webCanvas"></canvas>
+    <div class="center-emblem">
+      <h1 class="emblem-title">Paper<span>Graph</span> AI</h1>
+      <p class="emblem-sub"><span class="pulse-dot"></span>Initializing embedding engine &amp; semantic index...</p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById("webCanvas");
+      const ctx = canvas.getContext("2d");
+      let w = 0, h = 0, cx = 0, cy = 0;
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+        cx = w / 2;
+        cy = h / 2;
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      const spokes = 14;
+      const rings = 6;
+      let progress = 0;
+
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        progress = Math.min(1, progress + 0.012);
+        const maxR = Math.hypot(cx, cy) * 0.92;
+
+        // Radial spokes (amber)
+        for (let i = 0; i < spokes; i++) {
+          const angle = (i / spokes) * Math.PI * 2;
+          const r = maxR * progress;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + Math.cos(angle) * r, cy + Math.sin(angle) * r);
+          ctx.strokeStyle = "rgba(245, 158, 11, 0.22)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+
+        // Concentric web rings (teal)
+        for (let ring = 1; ring <= rings; ring++) {
+          const ringThreshold = ring / rings;
+          if (progress < ringThreshold * 0.65) continue;
+          const baseR = (ring / rings) * maxR * 0.85;
+          ctx.beginPath();
+          for (let i = 0; i <= spokes; i++) {
+            const angle = (i / spokes) * Math.PI * 2;
+            const curve = baseR * (1 + 0.04 * Math.sin(i * 2 + progress * 4));
+            const x = cx + Math.cos(angle) * curve;
+            const y = cy + Math.sin(angle) * curve;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = ring % 2 === 0 ? "rgba(20, 184, 166, 0.26)" : "rgba(245, 158, 11, 0.16)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+
+        if (progress < 1) {
+          requestAnimationFrame(draw);
+        }
+      }
+      draw();
+    })();
+  </script>
+</body>
+</html>

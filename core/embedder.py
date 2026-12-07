@@ -22,6 +22,9 @@ class EmbeddingModelProtocol(Protocol):
     ) -> np.ndarray:
         ...
 
+    def get_embedding_dimension(self) -> int:
+        ...
+
     def get_sentence_embedding_dimension(self) -> int:
         ...
 
@@ -135,7 +138,10 @@ class Embedder:
         self.model_name = model_name
         self.device = device
         self._model = model if model is not None else load_embedding_model(model_name, device)
-        self.vector_dim = int(self._model.get_sentence_embedding_dimension())
+        if hasattr(self._model, "get_embedding_dimension"):
+            self.vector_dim = int(self._model.get_embedding_dimension())
+        else:
+            self.vector_dim = int(self._model.get_sentence_embedding_dimension())
         self.dtype = config.EMBEDDING_DTYPE
         self.max_seq_length = int(getattr(self._model, "max_seq_length", config.EMBEDDING_MAX_SEQ_LENGTH))
 
@@ -165,6 +171,8 @@ class Embedder:
             raise ValueError(
                 f"Unexpected embedding shape {arr.shape}; expected ({len(cleaned)}, {self.vector_dim})."
             )
+        if not np.all(np.isfinite(arr)):
+            raise ValueError("Model produced NaN or Inf values in embeddings.")
         return l2_normalize(arr)
 
     def encode_text(self, text: str) -> np.ndarray | None:

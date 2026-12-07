@@ -1,0 +1,169 @@
+/* PaperGraph AI — Dark Graphite Research-Lab Theme */
+
+:root {
+    --pg-bg: #0E1014;
+    --pg-panel: #171A21;
+    --pg-panel-elevated: #1E222B;
+    --pg-border: #262B36;
+    --pg-amber: #F59E0B;
+    --pg-amber-soft: rgba(245, 158, 11, 0.14);
+    --pg-teal: #14B8A6;
+    --pg-teal-soft: rgba(20, 184, 166, 0.14);
+    --pg-text: #F3F4F6;
+    --pg-muted: #9CA3AF;
+}
+
+.stApp {
+    background-color: var(--pg-bg);
+    color: var(--pg-text);
+}
+
+section[data-testid="stSidebar"] {
+    background-color: #12151B;
+    border-right: 1px solid var(--pg-border);
+}
+
+.pg-brand {
+    padding: 0.25rem 0 0.75rem 0;
+    border-bottom: 1px solid var(--pg-border);
+    margin-bottom: 1rem;
+}
+
+.pg-brand-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--pg-text);
+    margin: 0;
+}
+
+.pg-brand-accent {
+    color: var(--pg-amber);
+}
+
+.pg-brand-sub {
+    font-size: 0.82rem;
+    color: var(--pg-muted);
+    margin: 0.15rem 0 0 0;
+}
+
+.pg-kpi-card {
+    background-color: var(--pg-panel);
+    border: 1px solid var(--pg-border);
+    border-radius: 10px;
+    padding: 1rem 1.15rem;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+}
+
+.pg-kpi-label {
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--pg-muted);
+    margin-bottom: 0.35rem;
+}
+
+.pg-kpi-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--pg-text);
+    line-height: 1.1;
+}
+
+.pg-kpi-accent-amber {
+    border-top: 2px solid var(--pg-amber);
+}
+
+.pg-kpi-accent-teal {
+    border-top: 2px solid var(--pg-teal);
+}
+
+.pg-card {
+    background-color: var(--pg-panel);
+    border: 1px solid var(--pg-border);
+    border-radius: 10px;
+    padding: 1.1rem 1.25rem;
+    margin-bottom: 0.85rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+}
+
+.pg-card-title {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--pg-text);
+    margin: 0 0 0.35rem 0;
+}
+
+.pg-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.65rem;
+    font-size: 0.8rem;
+    color: var(--pg-muted);
+}
+
+.pg-badge {
+    display: inline-block;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 600;
+}
+
+.pg-badge-amber {
+    background-color: var(--pg-amber-soft);
+    color: var(--pg-amber);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.pg-badge-teal {
+    background-color: var(--pg-teal-soft);
+    color: var(--pg-teal);
+    border: 1px solid rgba(20, 184, 166, 0.3);
+}
+
+.pg-passage {
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: #E5E7EB;
+    background-color: var(--pg-panel-elevated);
+    border-left: 3px solid var(--pg-teal);
+    padding: 0.75rem 0.95rem;
+    border-radius: 0 6px 6px 0;
+}
+
+.pg-empty-state {
+    background-color: var(--pg-panel);
+    border: 1px dashed var(--pg-border);
+    border-radius: 12px;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    color: var(--pg-muted);
+    margin: 1rem 0;
+}
+
+.pg-empty-state h4 {
+    color: var(--pg-text);
+    margin-bottom: 0.4rem;
+}
+
+.pg-sidebar-stats {
+    background-color: var(--pg-panel);
+    border: 1px solid var(--pg-border);
+    border-radius: 8px;
+    padding: 0.75rem 0.9rem;
+    margin-top: 1rem;
+    font-size: 0.85rem;
+}
+
+.pg-sidebar-stat-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.25rem 0;
+    color: var(--pg-muted);
+}
+
+.pg-sidebar-stat-row strong {
+    color: var(--pg-text);
+}

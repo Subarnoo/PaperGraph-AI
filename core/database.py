@@ -282,3 +282,16 @@ def get_all_keywords(db_path: Path | None = None) -> list[dict[str, Any]]:
             """
         ).fetchall()
         return [dict(r) for r in rows]
+
+
+def get_collection_counts(db_path: Path | None = None) -> dict[str, int]:
+    """Return total paper, chunk, and distinct keyword counts from SQLite."""
+    with get_connection(db_path) as conn:
+        papers_count = conn.execute("SELECT COUNT(*) FROM papers").fetchone()[0]
+        chunks_count = conn.execute("SELECT COUNT(*) FROM chunks").fetchone()[0]
+        keywords_count = conn.execute("SELECT COUNT(DISTINCT keyword) FROM keywords").fetchone()[0]
+        return {
+            "total_papers": int(papers_count),
+            "total_chunks": int(chunks_count),
+            "total_keywords": int(keywords_count),
+        }

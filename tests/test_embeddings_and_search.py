@@ -87,8 +87,13 @@ def test_embedding_shape_dtype_and_l2_normalization(mock_embedder: Embedder) -> 
     )
     assert vecs.shape == (2, 8)
     assert vecs.dtype == np.float32
+    assert np.all(np.isfinite(vecs))
     norms = np.linalg.norm(vecs, axis=1)
     assert np.allclose(norms, 1.0, atol=1e-6)
+
+    # Identical text must produce consistent embeddings
+    repeat = mock_embedder.encode_texts(["Knowledge graph paper"])
+    assert np.allclose(vecs[0], repeat[0], atol=1e-6)
 
 
 def test_serialization_deserialization_and_doc_embedding(mock_embedder: Embedder) -> None:
@@ -194,6 +199,10 @@ def test_semantic_search_ranking_and_page_references(
     assert results[0].start_page == 5
     assert results[0].end_page == 6
     assert results[0].similarity_score > results[1].similarity_score
+
+    top_1 = semantic_search("knowledge graph network", mock_embedder, top_k=1, db_path=temp_db)
+    assert len(top_1) == 1
+    assert top_1[0].paper_id == p2
 
 
 def test_search_empty_db_invalid_query_and_corrupted_vectors(

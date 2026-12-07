@@ -194,3 +194,47 @@ def get_knowledge_graph(
         expected_dim=expected_dim,
         db_path=db_path,
     )
+
+
+def get_collection_stats(
+    similarity_threshold: float = config.SIMILARITY_THRESHOLD,
+    db_path: Path | None = None,
+) -> dict[str, int]:
+    """Return collection statistics for the UI sidebar and overview KPIs."""
+    database.init_db(db_path)
+    counts = database.get_collection_counts(db_path=db_path)
+    kg = graph_builder.build_knowledge_graph(
+        similarity_threshold=similarity_threshold,
+        db_path=db_path,
+    )
+    counts["similarity_edges"] = kg.similarity_edge_count
+    return counts
+
+
+def list_indexed_papers(db_path: Path | None = None) -> list[dict]:
+    """Return all indexed papers enriched with chunk and keyword counts."""
+    database.init_db(db_path)
+    papers = database.list_papers(db_path=db_path)
+    enriched: list[dict] = []
+    for paper in papers:
+        pid = int(paper["id"])
+        paper_copy = dict(paper)
+        paper_copy["chunk_count"] = len(database.get_chunks_by_paper(pid, db_path=db_path))
+        paper_copy["keyword_count"] = len(database.get_keywords_by_paper(pid, db_path=db_path))
+        enriched.append(paper_copy)
+    return enriched
+
+
+def remove_paper(paper_id: int, db_path: Path | None = None) -> bool:
+    """Safely delete a paper, its stored PDF file, and refresh corpus keywords."""
+    paper = database.get_paper(paper_id, db_path=db_path)
+    if paper is None:
+        return False
+
+    deleted = database.delete_paper(paper_id, db_path=db_path)
+    if deleted:
+        file_path = Path(str(paper["file_path"]))
+        if file_path.exists():
+            file_path.unlink(missing_ok=True)
+        graph_builder.refresh_corpus_keywords(db_path=db_path)
+    return deleted

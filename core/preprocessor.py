@@ -59,8 +59,8 @@ def chunk_pages(
     Args:
         pages: Sequence of PageText objects with 1-based page numbers.
         paper_id: Database ID of the source paper.
-        chunk_size: Maximum number of words per chunk (default 300).
-        overlap: Number of overlapping words between consecutive chunks (default 50).
+        chunk_size: Maximum number of words per chunk (default from config.CHUNK_SIZE_WORDS, 160).
+        overlap: Number of overlapping words between consecutive chunks (default from config.CHUNK_OVERLAP_WORDS, 30).
         min_words: Minimum total words required to produce chunks.
 
     Returns:
