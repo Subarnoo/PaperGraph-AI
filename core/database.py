@@ -1,6 +1,6 @@
 """SQLite persistence layer for PaperGraph AI."""
 
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from pathlib import Path
 import sqlite3
 from typing import Any, Iterator
@@ -77,6 +77,14 @@ def init_db(db_path: Path | None = None) -> None:
         )
 
 
+def _conn_ctx(
+    db_path: Path | None = None,
+    conn: sqlite3.Connection | None = None,
+):
+    """Use an existing connection (without committing early) or open a new transaction."""
+    return nullcontext(conn) if conn is not None else get_connection(db_path)
+
+
 def insert_paper(
     title: str,
     filename: str,
@@ -89,10 +97,11 @@ def insert_paper(
     vector_dim: int | None = None,
     dtype: str | None = None,
     db_path: Path | None = None,
+    conn: sqlite3.Connection | None = None,
 ) -> int:
     """Insert a paper record and return its generated ID."""
-    with get_connection(db_path) as conn:
-        cursor = conn.execute(
+    with _conn_ctx(db_path, conn) as active_conn:
+        cursor = active_conn.execute(
             """
             INSERT INTO papers (
                 title, author, filename, file_path, file_hash, page_count,
@@ -130,10 +139,13 @@ def get_paper_by_hash(file_hash: str, db_path: Path | None = None) -> dict[str, 
         return dict(row) if row else None
 
 
-def list_papers(db_path: Path | None = None) -> list[dict[str, Any]]:
+def list_papers(
+    db_path: Path | None = None,
+    conn: sqlite3.Connection | None = None,
+) -> list[dict[str, Any]]:
     """Return all stored papers ordered by newest first."""
-    with get_connection(db_path) as conn:
-        rows = conn.execute("SELECT * FROM papers ORDER BY id DESC").fetchall()
+    with _conn_ctx(db_path, conn) as active_conn:
+        rows = active_conn.execute("SELECT * FROM papers ORDER BY id DESC").fetchall()
         return [dict(r) for r in rows]
 
 
@@ -144,10 +156,11 @@ def update_paper_embedding(
     vector_dim: int,
     dtype: str,
     db_path: Path | None = None,
+    conn: sqlite3.Connection | None = None,
 ) -> None:
     """Store or update the document-level embedding and its metadata for a paper."""
-    with get_connection(db_path) as conn:
-        conn.execute(
+    with _conn_ctx(db_path, conn) as active_conn:
+        active_conn.execute(
             """
             UPDATE papers
             SET doc_embedding = ?, model_name = ?, vector_dim = ?, dtype = ?
@@ -164,14 +177,18 @@ def delete_paper(paper_id: int, db_path: Path | None = None) -> bool:
         return cursor.rowcount > 0
 
 
-def insert_chunks(chunks: list[dict[str, Any]], db_path: Path | None = None) -> list[int]:
+def insert_chunks(
+    chunks: list[dict[str, Any]],
+    db_path: Path | None = None,
+    conn: sqlite3.Connection | None = None,
+) -> list[int]:
     """Insert multiple chunk records for a paper and return their IDs."""
     if not chunks:
         return []
     inserted_ids: list[int] = []
-    with get_connection(db_path) as conn:
+    with _conn_ctx(db_path, conn) as active_conn:
         for chunk in chunks:
-            cursor = conn.execute(
+            cursor = active_conn.execute(
                 """
                 INSERT INTO chunks (
                     paper_id, chunk_index, start_page, end_page, text,
@@ -195,10 +212,14 @@ def insert_chunks(chunks: list[dict[str, Any]], db_path: Path | None = None) -> 
     return inserted_ids
 
 
-def get_chunks_by_paper(paper_id: int, db_path: Path | None = None) -> list[dict[str, Any]]:
+def get_chunks_by_paper(
+    paper_id: int,
+    db_path: Path | None = None,
+    conn: sqlite3.Connection | None = None,
+) -> list[dict[str, Any]]:
     """Return all chunks for a given paper ordered by chunk_index."""
-    with get_connection(db_path) as conn:
-        rows = conn.execute(
+    with _conn_ctx(db_path, conn) as active_conn:
+        rows = active_conn.execute(
             "SELECT * FROM chunks WHERE paper_id = ? ORDER BY chunk_index ASC",
             (paper_id,),
         ).fetchall()
@@ -228,11 +249,12 @@ def insert_keywords(
     paper_id: int,
     keywords: list[tuple[str, float]],
     db_path: Path | None = None,
+    conn: sqlite3.Connection | None = None,
 ) -> None:
     """Replace keywords for a paper with a new list of (keyword, score) pairs."""
-    with get_connection(db_path) as conn:
-        conn.execute("DELETE FROM keywords WHERE paper_id = ?", (paper_id,))
-        conn.executemany(
+    with _conn_ctx(db_path, conn) as active_conn:
+        active_conn.execute("DELETE FROM keywords WHERE paper_id = ?", (paper_id,))
+        active_conn.executemany(
             "INSERT INTO keywords (paper_id, keyword, score) VALUES (?, ?, ?)",
             [(paper_id, kw, float(score)) for kw, score in keywords],
         )
