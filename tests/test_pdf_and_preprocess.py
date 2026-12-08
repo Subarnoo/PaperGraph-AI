@@ -2,7 +2,7 @@
 
 import hashlib
 
-import fitz
+import pymupdf
 import pytest
 
 from core.pdf_extractor import (
@@ -21,7 +21,7 @@ def _make_pdf_bytes(
     password: str | None = None,
 ) -> bytes:
     """Create an in-memory PDF using PyMuPDF for testing."""
-    doc = fitz.open()
+    doc = pymupdf.open()
     for text in page_texts:
         page = doc.new_page()
         if text:
@@ -30,7 +30,7 @@ def _make_pdf_bytes(
         doc.set_metadata(metadata)
     if password:
         data = doc.tobytes(
-            encryption=fitz.PDF_ENCRYPT_AES_256,
+            encryption=pymupdf.PDF_ENCRYPT_AES_256,
             user_pw=password,
             owner_pw="owner-secret",
         )
@@ -147,8 +147,8 @@ def test_chunk_pages_empty_and_validation() -> None:
 
 def test_extract_tfidf_keywords_and_empty_handling() -> None:
     docs = [
-        "Knowledge graphs connect research papers using semantic embeddings and cosine similarity.",
-        "K-means clustering groups research papers by topic embeddings.",
+        "Knowledge graphs connect research papers using semantic embeddings and cosine similarity. Vaswani et al. arXiv.",
+        "K-means clustering groups research papers by topic embeddings. Devlin et al. Figure 1.",
         "",
     ]
     keywords = extract_tfidf_keywords(docs, top_k=3)
@@ -156,3 +156,5 @@ def test_extract_tfidf_keywords_and_empty_handling() -> None:
     assert len(keywords[0]) == 3
     assert len(keywords[1]) == 3
     assert keywords[2] == []
+    extracted_terms = {kw for doc_kws in keywords for kw, _ in doc_kws}
+    assert not extracted_terms.intersection({"et", "al", "et al", "arxiv", "figure"})

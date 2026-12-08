@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-import fitz
+import pymupdf
 import numpy as np
 
 from core import config, database, pipeline
@@ -30,7 +30,7 @@ class MockUIModel:
 
 
 def _make_pdf(text: str, title: str) -> bytes:
-    doc = fitz.open()
+    doc = pymupdf.open()
     page = doc.new_page()
     page.insert_text((72, 72), text)
     doc.set_metadata({"title": title})

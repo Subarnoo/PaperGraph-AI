@@ -5,10 +5,33 @@ import re
 from typing import Sequence
 
 import numpy as np
-from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS, TfidfVectorizer
 
 from core import config
 from core.pdf_extractor import PageText
+
+_ACADEMIC_STOP_WORDS = list(
+    ENGLISH_STOP_WORDS
+    | {
+        "et",
+        "al",
+        "arxiv",
+        "preprint",
+        "fig",
+        "figure",
+        "table",
+        "section",
+        "eq",
+        "equation",
+        "http",
+        "https",
+        "org",
+        "pdf",
+        "pp",
+        "vol",
+        "doi",
+    }
+)
 
 # Control characters excluding tab (\x09), newline (\x0a), and carriage return (\x0d)
 _CONTROL_CHARS_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\xad]")
@@ -128,7 +151,7 @@ def extract_tfidf_keywords(
         return [[] for _ in documents]
 
     vectorizer = TfidfVectorizer(
-        stop_words="english",
+        stop_words=_ACADEMIC_STOP_WORDS,
         ngram_range=(1, 2),
         max_features=5000,
         token_pattern=r"(?u)\b[A-Za-z][A-Za-z0-9\-]{1,}\b",

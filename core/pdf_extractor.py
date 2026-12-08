@@ -4,7 +4,7 @@ from dataclasses import dataclass
 import hashlib
 from typing import Optional
 
-import fitz  # PyMuPDF
+import pymupdf
 
 
 class PDFExtractionError(Exception):
@@ -84,7 +84,7 @@ def extract_pdf(
     file_hash = hashlib.sha256(pdf_bytes).hexdigest()
 
     try:
-        doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+        doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
     except Exception as exc:
         raise CorruptPDFError(f"Failed to open PDF: {exc}") from exc
 

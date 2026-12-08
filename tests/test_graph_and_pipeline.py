@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-import fitz
+import pymupdf
 import numpy as np
 import pytest
 
@@ -43,7 +43,7 @@ class MockPipelineModel:
 
 
 def _make_pdf(pages: list[str], title: str | None = None) -> bytes:
-    doc = fitz.open()
+    doc = pymupdf.open()
     for text in pages:
         page = doc.new_page()
         if text:

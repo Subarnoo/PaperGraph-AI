@@ -1,4 +1,4 @@
-"""PaperGraph AI — Streamlit MVP entry point."""
+"""PaperGraph AI — Streamlit entry point."""
 
 import streamlit as st
 
@@ -13,8 +13,8 @@ from ui.views.search_view import render_search
 from ui.views.upload_view import render_upload
 
 st.set_page_config(
-    page_title="PaperGraph AI — Research Paper Intelligence",
-    page_icon="🕸️",
+    page_title="PaperGraph AI — Research Intelligence",
+    page_icon="◈",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -32,14 +32,14 @@ def main() -> None:
 
     if active_page == "Overview":
         render_overview(stats)
-    elif active_page == "Upload Papers":
-        render_upload(embedder)
-    elif active_page == "Semantic Search":
-        render_search(embedder)
+    elif active_page == "Upload":
+        render_upload(embedder, stats)
+    elif active_page == "Search":
+        render_search(embedder, stats)
     elif active_page == "Knowledge Graph":
-        render_knowledge_graph()
+        render_knowledge_graph(stats)
     elif active_page == "Library":
-        render_library()
+        render_library(stats)
 
 
 if __name__ == "__main__":
