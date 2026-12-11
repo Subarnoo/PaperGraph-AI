@@ -87,7 +87,14 @@ def build_pyvis_html(
                 width=1.0,
             )
 
-    return net.generate_html()
+    raw_html = net.generate_html()
+    dark_override = (
+        "<style>"
+        "html, body { margin:0; padding:0; background:#0E1014 !important; overflow:hidden; }"
+        ".card, #mynetwork { border:none !important; background:#0E1014 !important; box-shadow:none !important; }"
+        "</style></head>"
+    )
+    return raw_html.replace("</head>", dark_override, 1)
 
 
 def render_knowledge_graph(stats: dict[str, int] | None = None) -> None:
@@ -99,7 +106,7 @@ def render_knowledge_graph(stats: dict[str, int] | None = None) -> None:
         stats=stats,
     )
 
-    c_thresh, c_kw, c_meta = st.columns([3, 1.5, 3])
+    c_thresh, c_kw, c_meta = st.columns([3, 2, 3])
     with c_thresh:
         threshold = st.slider(
             "SIMILAR_TO threshold",

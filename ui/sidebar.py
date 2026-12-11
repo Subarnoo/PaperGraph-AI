@@ -10,17 +10,17 @@ PAGES = [
     "Library",
 ]
 
-_WORDMARK_SVG = """
-<svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect x="1" y="1" width="26" height="26" rx="7" fill="#141820" stroke="rgba(255,255,255,0.12)"/>
-  <line x1="8" y1="9" x2="20" y2="9" stroke="#2DD4BF" stroke-width="1.4" stroke-opacity="0.7"/>
-  <line x1="8" y1="9" x2="14" y2="20" stroke="#E5A93C" stroke-width="1.4" stroke-opacity="0.8"/>
-  <line x1="20" y1="9" x2="14" y2="20" stroke="#2DD4BF" stroke-width="1.4" stroke-opacity="0.7"/>
-  <circle cx="8" cy="9" r="2.4" fill="#E5A93C"/>
-  <circle cx="20" cy="9" r="2.2" fill="#2DD4BF"/>
-  <circle cx="14" cy="20" r="2.4" fill="#F1F5F9"/>
-</svg>
-"""
+_WORDMARK_SVG = (
+    '<svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">'
+    '<rect x="1" y="1" width="26" height="26" rx="7" fill="#141820" stroke="rgba(255,255,255,0.12)"/>'
+    '<line x1="8" y1="9" x2="20" y2="9" stroke="#2DD4BF" stroke-width="1.4" stroke-opacity="0.7"/>'
+    '<line x1="8" y1="9" x2="14" y2="20" stroke="#E5A93C" stroke-width="1.4" stroke-opacity="0.8"/>'
+    '<line x1="20" y1="9" x2="14" y2="20" stroke="#2DD4BF" stroke-width="1.4" stroke-opacity="0.7"/>'
+    '<circle cx="8" cy="9" r="2.4" fill="#E5A93C"/>'
+    '<circle cx="20" cy="9" r="2.2" fill="#2DD4BF"/>'
+    '<circle cx="14" cy="20" r="2.4" fill="#F1F5F9"/>'
+    '</svg>'
+)
 
 
 def render_sidebar(stats: dict[str, int]) -> str:
@@ -30,16 +30,10 @@ def render_sidebar(stats: dict[str, int]) -> str:
 
     with st.sidebar:
         st.markdown(
-            f"""
-            <div class="pg-wordmark">
-                {_WORDMARK_SVG}
-                <div>
-                    <div class="pg-wordmark-text">Paper<span>Graph</span></div>
-                    <div class="pg-wordmark-sub">Research Intelligence</div>
-                </div>
-            </div>
-            <div class="pg-nav-label">Workspace</div>
-            """,
+            f'<div class="pg-wordmark">{_WORDMARK_SVG}'
+            '<div><div class="pg-wordmark-text">Paper<span>Graph</span></div>'
+            '<div class="pg-wordmark-sub">Research Intelligence</div></div></div>'
+            '<div class="pg-nav-label">Workspace</div>',
             unsafe_allow_html=True,
         )
 

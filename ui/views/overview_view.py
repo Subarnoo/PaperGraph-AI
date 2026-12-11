@@ -76,15 +76,15 @@ def render_overview(stats: dict[str, int]) -> None:
     with col_main:
         q1, q2, q3 = st.columns(3)
         with q1:
-            if st.button("Upload Papers", use_container_width=True, type="primary"):
+            if st.button("Upload", use_container_width=True, type="primary"):
                 st.session_state["active_page"] = "Upload"
                 st.rerun()
         with q2:
-            if st.button("Search Index", use_container_width=True):
+            if st.button("Search", use_container_width=True):
                 st.session_state["active_page"] = "Search"
                 st.rerun()
         with q3:
-            if st.button("Full Graph", use_container_width=True):
+            if st.button("Graph", use_container_width=True):
                 st.session_state["active_page"] = "Knowledge Graph"
                 st.rerun()
 
@@ -93,23 +93,17 @@ def render_overview(stats: dict[str, int]) -> None:
             safe_title = html.escape(str(p["title"]))
             safe_file = html.escape(str(p["filename"]))
             rows_html.append(
-                f"""
-                <div class="pg-list-row">
-                    <div>
-                        <div class="pg-list-title">{safe_title}</div>
-                        <div class="pg-list-meta">{safe_file} · {p["page_count"]} pp · {p["chunk_count"]} chunks</div>
-                    </div>
-                    <span class="pg-badge pg-badge-teal">{p["keyword_count"]} kw</span>
-                </div>
-                """
+                f'<div class="pg-list-row">'
+                f'<div><div class="pg-list-title">{safe_title}</div>'
+                f'<div class="pg-list-meta">{safe_file} · {p["page_count"]} pp · {p["chunk_count"]} chunks</div></div>'
+                f'<span class="pg-badge pg-badge-teal">{p["keyword_count"]} kw</span>'
+                f'</div>'
             )
         st.markdown(
-            f"""
-            <div class="pg-surface" style="margin-top: 0.75rem;">
-                <div class="pg-surface-title">Recent Research</div>
-                {"".join(rows_html)}
-            </div>
-            """,
+            f'<div class="pg-surface" style="margin-top: 0.75rem;">'
+            f'<div class="pg-surface-title">Recent Research</div>'
+            f'{"".join(rows_html)}'
+            f'</div>',
             unsafe_allow_html=True,
         )
 

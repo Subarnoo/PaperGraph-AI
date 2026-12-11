@@ -44,16 +44,13 @@
     --pg-transition: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* Hide default Streamlit chrome */
+/* Hide default Streamlit menu/deploy/footer without hiding sidebar controls */
 #MainMenu { visibility: hidden; }
 footer { visibility: hidden; }
+[data-testid="stDeployButton"] { display: none; }
 header[data-testid="stHeader"] {
     background: transparent;
     border-bottom: none;
-    height: 2.25rem;
-}
-div[data-testid="stToolbar"] {
-    visibility: hidden;
 }
 
 .stApp {
@@ -133,10 +130,27 @@ div[data-testid="stFileUploader"] section:hover {
     border-color: var(--pg-amber);
 }
 
-/* Sidebar */
+/* Sidebar — permanently visible on desktop */
 section[data-testid="stSidebar"] {
-    background-color: var(--pg-sidebar);
+    background-color: var(--pg-sidebar) !important;
     border-right: 1px solid var(--pg-border);
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+@media (min-width: 768px) {
+    section[data-testid="stSidebar"] {
+        display: flex !important;
+        min-width: 260px !important;
+        width: 270px !important;
+        max-width: 300px !important;
+        transform: none !important;
+    }
+}
+
+[data-testid="stSidebarContent"] {
+    visibility: visible !important;
+    opacity: 1 !important;
 }
 
 section[data-testid="stSidebar"] .block-container {
@@ -512,4 +526,12 @@ section[data-testid="stSidebar"] .stButton > button[kind="primary"] {
     height: 8px;
     border-radius: 50%;
     margin-right: 0.38rem;
+}
+
+/* Ensure PyVis/HTML iframes fill container cleanly with no white border */
+iframe {
+    width: 100% !important;
+    border: none !important;
+    background-color: #0E1014 !important;
+    border-radius: var(--pg-radius-md);
 }
