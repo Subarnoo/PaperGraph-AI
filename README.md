@@ -150,6 +150,4 @@ PaperGraph-AI/
 
 ---
 
-## Screenshots
 
-*Run `.\.venv\Scripts\python.exe -m streamlit run app.py` and capture screenshots of Overview, Upload, Search, Knowledge Graph, and Library in `assets/screenshots/`.*
