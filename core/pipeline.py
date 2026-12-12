@@ -199,30 +199,31 @@ def get_knowledge_graph(
 def get_collection_stats(
     similarity_threshold: float = config.SIMILARITY_THRESHOLD,
     db_path: Path | None = None,
+    include_similarity_edges: bool = False,
 ) -> dict[str, int]:
-    """Return collection statistics for the UI sidebar and overview KPIs."""
-    database.init_db(db_path)
+    """Return collection statistics for the UI sidebar and overview KPIs.
+
+    By default, avoids building the full knowledge graph on startup/reruns.
+    """
+    if db_path is not None:
+        database.init_db(db_path)
     counts = database.get_collection_counts(db_path=db_path)
-    kg = graph_builder.build_knowledge_graph(
-        similarity_threshold=similarity_threshold,
-        db_path=db_path,
-    )
-    counts["similarity_edges"] = kg.similarity_edge_count
+    if include_similarity_edges:
+        kg = graph_builder.build_knowledge_graph(
+            similarity_threshold=similarity_threshold,
+            db_path=db_path,
+        )
+        counts["similarity_edges"] = kg.similarity_edge_count
+    else:
+        counts["similarity_edges"] = 0
     return counts
 
 
 def list_indexed_papers(db_path: Path | None = None) -> list[dict]:
     """Return all indexed papers enriched with chunk and keyword counts."""
-    database.init_db(db_path)
-    papers = database.list_papers(db_path=db_path)
-    enriched: list[dict] = []
-    for paper in papers:
-        pid = int(paper["id"])
-        paper_copy = dict(paper)
-        paper_copy["chunk_count"] = len(database.get_chunks_by_paper(pid, db_path=db_path))
-        paper_copy["keyword_count"] = len(database.get_keywords_by_paper(pid, db_path=db_path))
-        enriched.append(paper_copy)
-    return enriched
+    if db_path is not None:
+        database.init_db(db_path)
+    return database.list_papers_with_counts(db_path=db_path)
 
 
 def remove_paper(paper_id: int, db_path: Path | None = None) -> bool:

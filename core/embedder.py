@@ -34,10 +34,14 @@ def load_embedding_model(
     model_name: str = config.EMBEDDING_MODEL_NAME,
     device: str = "cpu",
 ) -> Any:
-    """Load and cache a SentenceTransformer model on the target device."""
+    """Load and cache a SentenceTransformer model, preferring local HF cache first."""
     from sentence_transformers import SentenceTransformer
 
-    return SentenceTransformer(model_name, device=device)
+    try:
+        return SentenceTransformer(model_name, device=device, local_files_only=True)
+    except OSError:
+        # Model is not yet in the local Hugging Face cache; download once.
+        return SentenceTransformer(model_name, device=device)
 
 
 def l2_normalize(vectors: np.ndarray) -> np.ndarray:

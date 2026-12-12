@@ -46,15 +46,12 @@ def render_sidebar(stats: dict[str, int]) -> str:
                     st.rerun()
 
         st.markdown(
-            f"""
-            <div class="pg-status-box">
-                <div class="pg-status-title">Collection Status</div>
-                <div class="pg-status-row"><span>Papers</span><span>{stats.get("total_papers", 0)}</span></div>
-                <div class="pg-status-row"><span>Chunks</span><span>{stats.get("total_chunks", 0)}</span></div>
-                <div class="pg-status-row"><span>Keywords</span><span>{stats.get("total_keywords", 0)}</span></div>
-                <div class="pg-status-row"><span>Similarity edges</span><span>{stats.get("similarity_edges", 0)}</span></div>
-            </div>
-            """,
+                '<div class="pg-status-box">'
+                '<div class="pg-status-title">Collection Status</div>'
+                f'<div class="pg-status-row"><span>Papers</span><span>{stats.get("total_papers", 0)}</span></div>'
+                f'<div class="pg-status-row"><span>Chunks</span><span>{stats.get("total_chunks", 0)}</span></div>'
+                f'<div class="pg-status-row"><span>Keywords</span><span>{stats.get("total_keywords", 0)}</span></div>'
+                '</div>',
             unsafe_allow_html=True,
         )
 

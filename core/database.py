@@ -295,3 +295,29 @@ def get_collection_counts(db_path: Path | None = None) -> dict[str, int]:
             "total_chunks": int(chunks_count),
             "total_keywords": int(keywords_count),
         }
+
+
+def list_papers_with_counts(db_path: Path | None = None) -> list[dict[str, Any]]:
+    """Return all papers with chunk and keyword counts in a single SQL query."""
+    with get_connection(db_path) as conn:
+        rows = conn.execute(
+            """
+            SELECT
+                p.*,
+                COALESCE(c.chunk_count, 0) AS chunk_count,
+                COALESCE(k.keyword_count, 0) AS keyword_count
+            FROM papers p
+            LEFT JOIN (
+                SELECT paper_id, COUNT(*) AS chunk_count
+                FROM chunks
+                GROUP BY paper_id
+            ) c ON c.paper_id = p.id
+            LEFT JOIN (
+                SELECT paper_id, COUNT(*) AS keyword_count
+                FROM keywords
+                GROUP BY paper_id
+            ) k ON k.paper_id = p.id
+            ORDER BY p.id DESC
+            """
+        ).fetchall()
+        return [dict(r) for r in rows]

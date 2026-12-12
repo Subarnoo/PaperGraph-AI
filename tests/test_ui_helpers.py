@@ -99,7 +99,7 @@ def test_pyvis_html_and_formatting_helpers(tmp_path: Path) -> None:
     kg = pipeline.get_knowledge_graph(expected_dim=8, db_path=db_path)
     html_str = build_pyvis_html(kg, show_keywords=True)
     assert "PyVis Paper" in html_str
-    assert "#0E1014" in html_str
+    assert "#07090C" in html_str
 
     assert _format_page_range(3, 3) == "p. 3"
     assert _format_page_range(2, 4) == "pp. 2–4"

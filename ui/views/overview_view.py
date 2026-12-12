@@ -3,11 +3,9 @@
 import html
 
 import streamlit as st
-import streamlit.components.v1 as components
 
 from core import pipeline
 from ui.theme import render_page_header
-from ui.views.graph_view import build_pyvis_html
 
 _PIPELINE_DIAGRAM_HTML = """
 <div class="pg-surface">
@@ -109,38 +107,24 @@ def render_overview(stats: dict[str, int]) -> None:
 
     with col_side:
         st.markdown(
-            f"""
-            <div class="pg-surface">
-                <div class="pg-surface-title">Collection Overview</div>
-                <div class="pg-stat-strip">
-                    <div class="pg-stat-cell">
-                        <div class="pg-stat-cell-label">Papers</div>
-                        <div class="pg-stat-cell-val">{stats.get("total_papers", 0)}</div>
-                    </div>
-                    <div class="pg-stat-cell">
-                        <div class="pg-stat-cell-label">Chunks</div>
-                        <div class="pg-stat-cell-val">{stats.get("total_chunks", 0)}</div>
-                    </div>
-                    <div class="pg-stat-cell">
-                        <div class="pg-stat-cell-label">Keywords</div>
-                        <div class="pg-stat-cell-val">{stats.get("total_keywords", 0)}</div>
-                    </div>
-                    <div class="pg-stat-cell">
-                        <div class="pg-stat-cell-label">Similarity Edges</div>
-                        <div class="pg-stat-cell-val">{stats.get("similarity_edges", 0)}</div>
-                    </div>
-                </div>
-            </div>
-            """,
+            f'<div class="pg-surface">'
+            f'<div class="pg-surface-title">Collection Overview</div>'
+            f'<div class="pg-stat-strip">'
+            f'<div class="pg-stat-cell"><div class="pg-stat-cell-label">Papers</div><div class="pg-stat-cell-val">{stats.get("total_papers", 0)}</div></div>'
+            f'<div class="pg-stat-cell"><div class="pg-stat-cell-label">Chunks</div><div class="pg-stat-cell-val">{stats.get("total_chunks", 0)}</div></div>'
+            f'<div class="pg-stat-cell"><div class="pg-stat-cell-label">Keywords</div><div class="pg-stat-cell-val">{stats.get("total_keywords", 0)}</div></div>'
+            f'<div class="pg-stat-cell"><div class="pg-stat-cell-label">Index Status</div><div class="pg-stat-cell-val" style="font-size:0.95rem;color:var(--pg-teal);">Ready</div></div>'
+            f'</div></div>',
             unsafe_allow_html=True,
         )
 
-        kg = pipeline.get_knowledge_graph()
-        if kg.status == "ok" and kg.paper_count > 0:
-            st.markdown(
-                '<div class="pg-surface" style="padding-bottom: 0.75rem;"><div class="pg-surface-title">Knowledge Network Preview</div>',
-                unsafe_allow_html=True,
-            )
-            preview_html = build_pyvis_html(kg, show_keywords=True, height="250px")
-            components.html(preview_html, height=260, scrolling=False)
-            st.markdown("</div>", unsafe_allow_html=True)
+        st.markdown(
+            '<div class="pg-surface">'
+            '<div class="pg-surface-title">Knowledge Network</div>'
+            '<p class="pg-step-desc">Graph topology loads on demand when you open the Knowledge Graph workspace to keep startup instant.</p>'
+            '</div>',
+            unsafe_allow_html=True,
+        )
+        if st.button("Open Knowledge Graph", use_container_width=True):
+            st.session_state["active_page"] = "Knowledge Graph"
+            st.rerun()

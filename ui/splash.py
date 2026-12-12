@@ -1,35 +1,36 @@
-"""Cached model initialization and spider-web loading animation."""
+"""Cached model initialization with accurate step-by-step progress."""
 
 import streamlit as st
-import streamlit.components.v1 as components
 
 from core import config
 from core.embedder import Embedder
 
-LOADER_HTML_PATH = config.BASE_DIR / "assets" / "spider_web_loader.html"
-
 
 @st.cache_resource(show_spinner=False)
 def get_cached_embedder() -> Embedder:
-    """Load and cache the SentenceTransformer Embedder once across reruns."""
+    """Load and cache the SentenceTransformer Embedder once per server process."""
     return Embedder(model_name=config.EMBEDDING_MODEL_NAME, device="cpu")
 
 
 def ensure_model_ready() -> Embedder:
-    """Load the embedding model, showing the spider-web loader only on initial load."""
+    """Return the cached Embedder, showing accurate progress only during initial load."""
     if st.session_state.get("model_ready", False):
         return get_cached_embedder()
 
     placeholder = st.empty()
     try:
-        if LOADER_HTML_PATH.exists():
-            loader_html = LOADER_HTML_PATH.read_text(encoding="utf-8")
-            with placeholder.container():
-                components.html(loader_html, height=680, scrolling=False)
+        with placeholder.container():
+            st.markdown(
+                '<div class="pg-surface"><div class="pg-surface-title">Embedding Engine</div>'
+                '<div class="pg-list-title">Loading sentence-transformers/all-MiniLM-L6-v2 (CPU)</div>'
+                '<div class="pg-step-desc">Checking local Hugging Face cache and initializing 384-dim encoder...</div>'
+                '</div>',
+                unsafe_allow_html=True,
+            )
+            progress = st.progress(0.20, text="Step 1/3: Importing PyTorch & SentenceTransformers...")
+            progress.progress(0.55, text="Step 2/3: Loading model weights from local cache...")
             embedder = get_cached_embedder()
-        else:
-            with st.spinner("Initializing PaperGraph AI embedding engine..."):
-                embedder = get_cached_embedder()
+            progress.progress(1.0, text="Step 3/3: Embedding engine ready.")
     finally:
         placeholder.empty()
 

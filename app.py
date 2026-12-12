@@ -21,20 +21,24 @@ st.set_page_config(
 
 
 def main() -> None:
-    """Orchestrate theme, initial model loading, navigation, and views."""
-    config.ensure_directories()
-    database.init_db()
+    """Orchestrate theme, one-time DB init, navigation, and lazy model loading."""
+    if not st.session_state.get("db_initialized", False):
+        config.ensure_directories()
+        database.init_db()
+        st.session_state["db_initialized"] = True
+
     apply_theme()
 
-    embedder = ensure_model_ready()
-    stats = pipeline.get_collection_stats()
+    stats = pipeline.get_collection_stats(include_similarity_edges=False)
     active_page = render_sidebar(stats)
 
     if active_page == "Overview":
         render_overview(stats)
     elif active_page == "Upload":
+        embedder = ensure_model_ready()
         render_upload(embedder, stats)
     elif active_page == "Search":
+        embedder = ensure_model_ready()
         render_search(embedder, stats)
     elif active_page == "Knowledge Graph":
         render_knowledge_graph(stats)
