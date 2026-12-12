@@ -2,10 +2,10 @@
 
 :root {
     /* Surfaces & Borders */
-    --pg-bg: #0B0D11;
-    --pg-sidebar: #0F1217;
-    --pg-surface: #141820;
-    --pg-surface-elevated: #191E28;
+    --pg-bg: #07090C;
+    --pg-sidebar: #0B0E14;
+    --pg-surface: #10131A;
+    --pg-surface-elevated: #161B24;
     --pg-border: rgba(255, 255, 255, 0.08);
     --pg-border-strong: rgba(255, 255, 255, 0.14);
 
@@ -532,6 +532,14 @@ section[data-testid="stSidebar"] .stButton > button[kind="primary"] {
 iframe {
     width: 100% !important;
     border: none !important;
-    background-color: #0E1014 !important;
+    background-color: #07090C !important;
     border-radius: var(--pg-radius-md);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
 }
